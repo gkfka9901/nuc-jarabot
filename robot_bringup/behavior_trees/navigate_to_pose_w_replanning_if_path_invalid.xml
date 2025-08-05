@@ -1,0 +1,76 @@
+<root main_tree_to_execute="MainTree">
+    <!-- main tree -->
+    <BehaviorTree ID="MainTree">
+        <RecoveryNode number_of_retries="5" name="NavigateRecovery">
+            <!-- planning & driving -->
+            <PipelineSequence name="NavigateWithReplanning">
+                <!-- select plugins-->
+                <PlannerSelector selected_planner="{selected_planner}" default_planner="GridBased" topic_name="planner_selector"/>
+                <ControllerSelector selected_controller="{selected_controller}" default_controller="FollowPath" topic_name="controller_selector"/>
+
+                <!-- create global plan -->
+                <RateController hz="1.0">
+                    <Fallback>
+                        <SubTree ID="CheckForReplanning" __shared_blackboard="true"/>
+                        <SubTree ID="ComputeGlobalPlan" __shared_blackboard="true"/> 
+                    </Fallback>
+                </RateController>
+                
+                <!-- follow global plan -->
+                <SubTree ID="FollowGlobalPlan" __shared_blackboard="true"/> 
+            </PipelineSequence>
+
+            <!-- do recovery action when failed to create plan -->
+            <SubTree ID="RecoveryAction" __shared_blackboard="true"/>
+        </RecoveryNode>
+    </BehaviorTree>
+
+
+    <!-- subtree for check should do replanning -->
+    <BehaviorTree ID="CheckForReplanning">
+        <ReactiveSequence>
+            <Inverter>
+                <GlobalUpdatedGoal/>
+            </Inverter>
+            <IsPathValid path="{path}"/>
+        </ReactiveSequence>
+    </BehaviorTree>
+    
+    
+    <!-- subtree for computing global plan -->
+    <BehaviorTree ID="ComputeGlobalPlan">
+        <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="{selected_planner}"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+        </RecoveryNode>
+    </BehaviorTree>
+
+
+    <!-- subtree for following path -->
+    <BehaviorTree ID="FollowGlobalPlan">
+        <RecoveryNode number_of_retries="1" name="FollowPath">
+            <FollowPath path="{path}" controller_id="{selected_controller}"/>
+            <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+    </BehaviorTree>
+
+
+    <!-- subtree for recovery action -->
+    <BehaviorTree ID="RecoveryAction">
+        <ReactiveFallback name="RecoveryFallback">
+            <GoalUpdated/>
+            <RoundRobin name="RecoveryActions">
+                <Sequence name="ClearingActions">
+                    <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+                    <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+                </Sequence>
+                <Spin spin_dist="1.57"/>
+                <BackUp backup_dist="0.30" backup_speed="0.1"/>
+                <Wait name="WaitRecovery" wait_duration="1.0"/>
+            </RoundRobin>
+        </ReactiveFallback>
+    </BehaviorTree>
+
+
+</root>
+

@@ -1,0 +1,271 @@
+<?xml version="1.0"?>
+<robot name="jara_bot" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <link name="base_footprint">
+    <visual>
+      <geometry>
+        <cylinder length="0.01" radius="0.25"/>
+      </geometry>
+      <material name="LAWN_GREEN">
+        <color rgba="0.5 0.99 0 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <cylinder length="0.003" radius="0.25"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.4 0.4 0.4 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="middle_plate">
+    <visual>
+      <geometry>
+        <cylinder length="0.003" radius="0.25"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.4 0.4 0.4 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="top_plate">
+    <visual>
+      <geometry>
+        <cylinder length="0.003" radius="0.25"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.4 0.4 0.4 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="column_1">
+    <visual>
+      <geometry>
+        <cylinder length="0.12" radius="0.005"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="column_2">
+    <visual>
+      <geometry>
+        <cylinder length="0.12" radius="0.005"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="column_3">
+    <visual>
+      <geometry>
+        <cylinder length="0.12" radius="0.005"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="column_4">
+    <visual>
+      <geometry>
+        <cylinder length="0.12" radius="0.005"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="column_5">
+    <visual>
+      <geometry>
+        <cylinder length="0.12" radius="0.005"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="column_6">
+    <visual>
+      <geometry>
+        <cylinder length="0.12" radius="0.005"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="column_7">
+    <visual>
+      <geometry>
+        <cylinder length="0.12" radius="0.005"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="column_8">
+    <visual>
+      <geometry>
+        <cylinder length="0.12" radius="0.005"/>
+      </geometry>
+      <material name="DARK_GRAY">
+        <color rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="laser_link">
+    <visual>
+      <geometry>
+        <cylinder length="0.04" radius="0.0375"/>
+      </geometry>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <material name="BLUE">
+        <color rgba="0 0 1 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="imu_link">
+    <visual>
+      <geometry>
+        <box size="0.039 0.037 0.015"/>
+      </geometry>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <material name="BLUE">
+        <color rgba="0 0 1 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="wheel_left">
+    <visual>
+      <geometry>
+        <cylinder length="0.015" radius="0.05"/>
+      </geometry>
+      <material name="WHITE">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+  </link>
+
+  <link name="wheel_right">
+    <visual>
+      <geometry>
+        <cylinder length="0.015" radius="0.05"/>
+      </geometry>
+      <material name="WHITE">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+  </link>
+
+  <joint name="base_footprint_to_base_link" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.025" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_middle_plate" type="fixed">
+    <parent link="base_link"/>
+    <child link="middle_plate"/>
+    <origin xyz="0 0 0.12" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="middle_plate_to_top_plate" type="fixed">
+    <parent link="middle_plate"/>
+    <child link="top_plate"/>
+    <origin xyz="0 0 0.12" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_wheel_left" type="planar">
+    <parent link="base_link" />
+    <child link="wheel_left"/>
+    <origin xyz="0 0.225 0.025" rpy="1.57 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_wheel_right" type="planar">
+    <parent link="base_link" />
+    <child link="wheel_right"/>
+    <origin xyz="0 -0.225 0.025" rpy="1.57 0 0"/>
+  </joint>
+
+  <joint name="middle_plate_to_imu_link" type="fixed">
+    <parent link="middle_plate"/>
+    <child link="imu_link"/>
+    <origin xyz="0.20 0 0.0075" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="top_plate_to_laser_link" type="fixed">
+    <parent link="top_plate"/>
+    <child link="laser_link"/>
+    <origin xyz="0.20 0 0.02" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_column_1" type="fixed">
+    <parent link="base_link" />
+    <child link="column_1"/>
+    <origin xyz="0.17 0.17 0.06" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_column_2" type="fixed">
+    <parent link="base_link" />
+    <child link="column_2"/>
+    <origin xyz="0.17 -0.17 0.06" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_column_3" type="fixed">
+    <parent link="base_link" />
+    <child link="column_3"/>
+    <origin xyz="-0.17 0.17 0.06" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_column_4" type="fixed">
+    <parent link="base_link" />
+    <child link="column_4"/>
+    <origin xyz="-0.17 -0.17 0.06" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_column_5" type="fixed">
+    <parent link="middle_plate" />
+    <child link="column_5"/>
+    <origin xyz="0.085 0.2075 0.06" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_column_6" type="fixed">
+    <parent link="middle_plate" />
+    <child link="column_6"/>
+    <origin xyz="0.085 -0.2075 0.06" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_column_7" type="fixed">
+    <parent link="middle_plate" />
+    <child link="column_7"/>
+    <origin xyz="-0.085 0.2075 0.06" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_column_8" type="fixed">
+    <parent link="middle_plate" />
+    <child link="column_8"/>
+    <origin xyz="-0.085 -0.2075 0.06" rpy="0 0 0"/>
+  </joint>
+</robot>
