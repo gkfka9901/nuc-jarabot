@@ -1,0 +1,27 @@
+motor_controller:
+  ros__parameters:
+    auto_start: true
+
+    # Serial port parameters
+    serial_port:
+      port_name: "/dev/controlBoard"
+      baud_rate: 38400
+      char_size: 8
+      stop_bits: 1
+      parity: "none"
+      flow_control: "none"
+
+    # Odometry parameters
+    odometry:
+      frame_id: "odom"
+      child_frame_id: "base_footprint"
+      publish_tf: false
+      meter_per_count: 0.0157
+
+    # Robot physical parameters
+    track_width: 0.45           # meters
+    wheel_radius: 0.05          # meters
+
+    # Velocity limits
+    max_linear_velocity: 0.5    # m/s
+    max_angular_velocity: 1.0   # rad/s

@@ -43,6 +43,21 @@ def generate_launch_description():
 
         # optional param heating_enabled, not modified by default
         'heating_enabled': False,
+        
+        # imu calibration parameters
+        'cc_mag_field': 1.00000, 
+        'cc_offset0': 0.011955, 
+        'cc_offset1': 0.03931, 
+        'cc_offset2': 0.00000, 
+        'cc_gain0': 1.82901, 
+        'cc_gain1': 1.61681, 
+        'cc_gain2': 1.72291, 
+        'cc_t0': 0.03368, 
+        'cc_t1': 0.00000, 
+        'cc_t2': 0.04808, 
+        'cc_t3': 0.00000, 
+        'cc_t4': 0.00000, 
+        'cc_t5': 0.00000
     }
 
     container = ComposableNodeContainer(

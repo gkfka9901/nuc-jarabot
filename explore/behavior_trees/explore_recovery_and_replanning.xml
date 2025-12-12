@@ -1,0 +1,90 @@
+<root main_tree_to_execute="MainTree">
+    <!-- main tree -->
+    <BehaviorTree ID="MainTree">
+        <RecoveryNode number_of_retries="5" name="NavigateRecovery">
+            <!-- planning & driving -->
+            <PipelineSequence name="NavigateWithReplanning">
+                <!-- select plugins-->
+                <ControllerSelector selected_controller="{selected_controller}" default_controller="FollowPath" topic_name="controller_selector"/>
+
+                <!-- select valid goal-->
+                <WMGoalUpdater input_goal="{goal}" output_goal="{updated_goal}">
+                    <SubTree ID="SelectValidGoal" updated_goal="{updated_goal}" __shared_blackboard="true"/>
+                </WMGoalUpdater>
+
+                <!-- create plan and follow path -->
+                <RateController hz="1.0">
+                <!--
+                    <Fallback>
+                        <ReactiveSequence>
+                            <Inverter>
+                                <GlobalUpdatedGoal/>
+                            </Inverter>
+                            <IsPathValid path="{path}"/>
+                        </ReactiveSequence>
+                        <ComputePathToPose goal="{selected_goal}" path="{path}" planner_id="GridBasedMapping"/>
+                    </Fallback>
+                     <SubTree ID="ComputeGlobalPlan" __shared_blackboard="true"/> 
+                    -->
+                    <!-- <ComputePathToPose goal="{selected_goal}" path="{path}" planner_id="GridBasedMapping"/> -->
+                    <SubTree ID="ComputeGlobalPlan" __shared_blackboard="true"/> 
+                </RateController>
+                <!-- <FollowPath path="{path}" controller_id="{selected_controller}"/> -->
+                <SubTree ID="FollowGlobalPlan" __shared_blackboard="true"/>
+            </PipelineSequence>
+
+            <!-- do recovery action when failed to create plan -->
+            <SubTree ID="RecoveryAction" __shared_blackboard="true"/>
+        </RecoveryNode>
+    </BehaviorTree>
+
+
+    <!-- subtree for selecting valid goal -->
+    <BehaviorTree ID="SelectValidGoal">
+        <Fallback name="GoalSelection">
+            <!-- if updated_goal near to goal, select updated_goal -->
+            <Sequence name="UseUpdatedGoalIfNear">
+                <ArePosesNear ref_pose="{goal}" target_pose="{updated_goal}" tolerance="0.7"/>
+                <SetBlackboard output_key="selected_goal" value="{updated_goal}"/>
+            </Sequence>
+
+            <!-- if updated_goal far from goal, select origin goal -->
+            <SetBlackboard output_key="selected_goal" value="{goal}"/>
+        </Fallback>
+    </BehaviorTree>
+
+
+    <!-- subtree for computing global plan -->
+    <BehaviorTree ID="ComputeGlobalPlan">
+        <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+            <ComputePathToPose goal="{selected_goal}" path="{path}" planner_id="GridBasedMapping"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+        </RecoveryNode>
+    </BehaviorTree>
+
+
+    <!-- subtree for following path -->
+    <BehaviorTree ID="FollowGlobalPlan">
+        <RecoveryNode number_of_retries="1" name="FollowPath">
+            <FollowPath path="{path}" controller_id="{selected_controller}"/>
+            <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+    </BehaviorTree>
+
+
+    <!-- subtree for recovery action -->
+    <BehaviorTree ID="RecoveryAction">
+        <ReactiveFallback name="RecoveryFallback">
+            <GoalUpdated/>
+            <RoundRobin name="RecoveryActions">
+                <Sequence name="ClearingActions">
+                    <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+                    <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+                </Sequence>
+                <Wait name="WaitRecovery" wait_duration="1.0"/>
+            </RoundRobin>
+        </ReactiveFallback>
+    </BehaviorTree>
+
+
+</root>

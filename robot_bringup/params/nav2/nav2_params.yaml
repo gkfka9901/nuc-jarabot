@@ -2,7 +2,7 @@ bt_navigator:
   ros__parameters:
     use_sim_time: False
     global_frame: map
-    robot_base_frame: base_link
+    robot_base_frame: base_footprint
     odom_topic: /odom
     bt_loop_duration: 10
     default_server_timeout: 20
@@ -59,6 +59,8 @@ bt_navigator:
       - nav2_assisted_teleop_cancel_bt_node
       - nav2_drive_on_heading_cancel_bt_node
       - nav2_is_battery_charging_condition_bt_node
+      - wm_are_poses_near_condition_bt_node
+      - wm_goal_updater_node_bt_node
       
 bt_navigator_navigate_through_poses_rclcpp_node:
   ros__parameters:
@@ -70,7 +72,7 @@ bt_navigator_navigate_to_pose_rclcpp_node:
     
 controller_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     controller_frequency: 20.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
@@ -170,11 +172,11 @@ local_costmap:
       update_frequency: 5.0
       publish_frequency: 2.0
       global_frame: odom
-      robot_base_frame: base_link
+      robot_base_frame: base_footprint
       use_sim_time: False
       rolling_window: true
-      width: 3
-      height: 3
+      width: 6
+      height: 6
       resolution: 0.05
       robot_radius: 0.25
       footprint_padding: 0.05
@@ -194,7 +196,7 @@ local_costmap:
           clearing: True
           marking: True
           data_type: "LaserScan"
-          raytrace_max_range: 15.0
+          raytrace_max_range: 12.0
           raytrace_min_range: 0.05
           obstacle_max_range: 12.0
           obstacle_min_range: 0.05
@@ -205,8 +207,9 @@ global_costmap:
     ros__parameters:
       update_frequency: 1.0
       publish_frequency: 1.0
+      transform_tolerance: 0.5
       global_frame: map
-      robot_base_frame: base_link
+      robot_base_frame: base_footprint
       use_sim_time: False
       robot_radius: 0.25
       footprint_padding: 0.05
@@ -225,14 +228,13 @@ global_costmap:
           clearing: True
           marking: True
           data_type: "LaserScan"
-          raytrace_max_range: 15.0
+          raytrace_max_range: 12.0
           raytrace_min_range: 0.05
           obstacle_max_range: 12.0
           obstacle_min_range: 0.05
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
-        transform_tolerance: 0.3
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
@@ -240,9 +242,10 @@ global_costmap:
       
 planner_server:
   ros__parameters:
-    planner_plugins: ["GridBased"]
+    planner_plugins: ["GridBased", "GridBasedMapping"]
     GridBased:
       plugin: "nav2_smac_planner/SmacPlanner2D"
+      use_sim_time: False
       tolerance: 0.125
       downsample_costmap: false
       downsampling_factor: 1
@@ -257,6 +260,13 @@ planner_server:
         w_smooth: 0.3
         w_data: 0.2
         tolerance: 1.0e-10
+    GridBasedMapping:
+      plugin: "wm_theta_star_planner/ThetaStarPlanner"
+      allow_unknown: true
+      how_many_corners: 8
+      w_euc_cost: 1.0
+      w_traversal_cost: 4.0
+      w_heuristic_cost: 1.0
 
 smoother_server:
   ros__parameters:
@@ -285,7 +295,7 @@ behavior_server:
     assisted_teleop:
       plugin: "nav2_behaviors/AssistedTeleop"
     global_frame: odom
-    robot_base_frame: base_link
+    robot_base_frame: base_footprint
     transform_tolerance: 0.25
     use_sim_time: False
     simulate_ahead_time: 2.0

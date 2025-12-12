@@ -16,7 +16,7 @@ slam_toolbox:
     scan_topic: /scan
     mode: localization
 
-    map_file_name: /home/cobot/ros2_ws/resources/map/cobot_map
+    map_file_name: /home/cobot/ros2_ws/resources/map/cobot_room
     map_start_pose: [0.0, 0.0, 0.0]
 
     debug_logging: false

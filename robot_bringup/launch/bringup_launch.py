@@ -68,7 +68,19 @@ def generate_launch_description():
         executable='ekf_node',
         name='ekf_filter_node',
         output='screen',
-        parameters=[os.path.join(robot_bringup_dir, 'params', 'localization', 'ekf.yaml')]
+        parameters=[os.path.join(robot_bringup_dir, 'params', 'localization', 'ekf.yaml')],
+        remappings=[("odometry/filtered", "odom")]
+    )
+    
+    imu_filter = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                robot_bringup_dir,
+                'launch',
+                'sensors',
+                'imu_filter_launch.py'
+            )
+        )
     )
 
     return LaunchDescription([
@@ -77,5 +89,6 @@ def generate_launch_description():
         spatial,
         motor_controller,
         rf2o,
-        robot_localization
+        robot_localization,
+        imu_filter
     ])

@@ -1,0 +1,9 @@
+warmup_server_node:
+  ros__parameters:
+    area: #Warm-up area setting parameters.
+      offset: 0.3 # m  / The distance from the robot's center point where the warm-up area creation begins (recommended robot radius).
+      width: 0.25 # m / The width of the warm-up area.
+      height: 1.0 # m / The height of the warm-up area.
+
+    goal:
+      safe_distance: 0.2

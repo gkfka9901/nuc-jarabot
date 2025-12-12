@@ -3,8 +3,8 @@ ekf_filter_node:
         frequency: 20.0
         sensor_timeout: 0.1
         two_d_mode: true
-        transform_time_offset: 0.0
-        transform_timeout: 0.25
+        transform_time_offset: 0.1
+        transform_timeout: 0.5
         print_diagnostics: false
         debug: false
         debug_out_file: /home/cobot/ros2_ws/resources/robot_localization_debug.txt
@@ -23,27 +23,40 @@ ekf_filter_node:
                        true, true, false,
                        false, false, true,
                        false, false, false]
-        odom0_queue_size: 2
-        odom0_nodelay: false
+        odom0_queue_size: 5
+        odom0_nodelay: true
         odom0_differential: false
         odom0_relative: true
-        odom0_pose_rejection_threshold: 5.0
-        odom0_twist_rejection_threshold: 1.0
+        odom0_pose_rejection_threshold: 2.0
+        odom0_twist_rejection_threshold: 0.5
         
-        imu0: /imu/data_raw
+        odom1: /odom_wheel
+        odom1_config: [true,  true,  false,
+                       false, false, true,
+                       true, true, false,
+                       false, false, true,
+                       false, false, false]
+        odom1_queue_size: 2
+        odom1_nodelay: false
+        odom1_differential: true
+        odom1_relative: false
+        odom1_pose_rejection_threshold: 2.0
+        odom1_twist_rejection_threshold: 0.2
+        
+        imu0: /imu/data
         imu0_frame: imu_link
         imu0_config: [false, false, false,
-                      false, false, true,
-                      true, true, false,
-                      false, false, true,
-                      true, true, false]
-        imu0_nodelay: false
+                      true,  true,  true,
+                      false, false, false,
+                      true,  true,  true,
+                      true,  true,  true]
+        imu0_nodelay: true
         imu0_differential: false
         imu0_relative: true
-        imu0_queue_size: 5
-        imu0_pose_rejection_threshold: 0.8
-        imu0_twist_rejection_threshold: 0.8
-        imu0_linear_acceleration_rejection_threshold: 0.8
+        imu0_queue_size: 10
+        imu0_pose_rejection_threshold: 0.05
+        imu0_twist_rejection_threshold: 0.05
+        imu0_linear_acceleration_rejection_threshold: 0.05
         imu0_remove_gravitational_acceleration: true
 
         use_control: true
